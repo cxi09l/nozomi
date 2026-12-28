@@ -5,6 +5,12 @@ if exists('b:current_syntax')
 endif
 
 syn keyword nozomiConditional if then else match with when
+" in `editors/vscode/syntaxes/nozomi.tmLanguage.json`.
+if exists('b:current_syntax')
+  finish
+endif
+
+syn keyword nozomiConditional if then else match with when
 syn keyword nozomiLoop for while par break continue
 syn keyword nozomiFlow return fail try await
 syn keyword nozomiImport use mod
@@ -23,13 +29,15 @@ syn match nozomiNumber '\<0[xX]\w*'
 syn match nozomiNumber '\<[0-9][0-9_]*\(\.[0-9][0-9_]*\([eE][+-]\?[0-9][0-9_]*\)\?\|[eE][+-]\?[0-9][0-9_]*\)\?'
 
 syn match nozomiAttribute '^#\[.*\]$'
-syn match nozomiLabel '~\(\w\+\)\?'
+syn match nozomiLabel '\~\(\w\+\)\?'
 
 syn match nozomiComment '//.*$' contains=nozomiTodo
+syn region nozomiComment start='/\*' end='\*/' contains=nozomiComment,nozomiTodo
 syn keyword nozomiTodo TODO FIXME XXX contained
 
+syn match nozomiCharacter +'\(\\u{[0-9A-Fa-f]\+}\|\\.\|[^\\']\)'+
 syn region nozomiString start=+"+ skip=+\\\\\|\\"+ end=+"+ contains=nozomiEscape,nozomiInterpolation
-syn region nozomiRawString start=+r"+ skip=+\\\\\|\\"+ end=+"+
+syn region nozomiRawString start=+\<r"+ end=+"+
 syn match nozomiEscape '\\u{[0-9A-Fa-f]*}\|\\\_.' contained
 syn region nozomiInterpolation matchgroup=nozomiInterpolationDelimiter start=+#{+ end=+}+ contained contains=TOP
 
@@ -50,6 +58,7 @@ hi def link nozomiAttribute PreProc
 hi def link nozomiLabel Label
 hi def link nozomiComment Comment
 hi def link nozomiTodo Todo
+hi def link nozomiCharacter Character
 hi def link nozomiString String
 hi def link nozomiRawString String
 hi def link nozomiEscape SpecialChar
