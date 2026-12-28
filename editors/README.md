@@ -5,6 +5,7 @@
 | [`tree-sitter-nozomi`](tree-sitter-nozomi) | A tree-sitter grammar, for Neovim, Helix and Zed |
 | [`vscode`](vscode) | The VS Code extension: colours, and a client for the language server |
 | [`zed`](zed) | The Zed extension: the same, with the tree-sitter grammar |
+| [`vim`](vim) | A Vim plugin: filetype detection, colours, and the two-space indent |
 
 Nothing is published yet, so you install them from a checkout of this repository. Completion,
 errors, hover, types in the code, the parameters of a call, the outline of a file, go to
@@ -13,6 +14,21 @@ definition, rename, formatting and fixes come from `nozomi lsp`, so put `nozomi`
 The language server runs `cargo` in projects with Rust crates, and `cargo` can run code of the
 project. VS Code and Zed start it only in a folder that you trust. Neovim and Helix may start it in
 every folder.
+
+## Vim
+
+Plain Vim can't use the tree-sitter grammar, so `editors/vim` brings its own colours. Add the
+folder to `runtimepath` and open a `.nz` or `.nzi` file:
+
+```vim
+set runtimepath+=/path/to/nozomi/editors/vim
+filetype plugin on
+syntax on
+```
+
+With a plugin manager, point it at `editors/vim` as a local plugin. The folder sets the filetype
+for `.nz` and `.nzi`, colours keywords, types, numbers, comments and the `#{…}` inside texts, and
+indents with two spaces, with `//` for comments.
 
 ## Types in the Code
 
