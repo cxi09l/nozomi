@@ -5,6 +5,7 @@
 name: Nozomi
 file_extensions:
   - nz
+  - nzi
 scope: source.nozomi
 
 contexts:
@@ -69,7 +70,7 @@ contexts:
     - include: text-parts
 
   text-parts:
-    - match: '\\u\{[0-9A-Fa-f]*\}|\\\_.|\\$'
+    - match: '\\u\{[0-9A-Fa-f]*\}|\\.|\\$'
       scope: constant.character.escape.nozomi
     - match: '#\{'
       scope: punctuation.section.interpolation.begin.nozomi
@@ -86,7 +87,7 @@ contexts:
       pop: true
     - include: main
     # what none of the rules above names is code of its own, not the text's
-    - match: '[^\s#}]+'
+    - match: '\w+'
       scope: variable.other.nozomi
 
   numbers:
