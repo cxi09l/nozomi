@@ -5,6 +5,8 @@
 | [`tree-sitter-nozomi`](tree-sitter-nozomi) | A tree-sitter grammar, for Neovim, Helix and Zed |
 | [`vscode`](vscode) | The VS Code extension: colours, and a client for the language server |
 | [`zed`](zed) | The Zed extension: the same, with the tree-sitter grammar |
+| [`vim`](vim) | A Vim plugin: filetype detection, colours, and the two-space indent |
+| [`sublime`](sublime) | A `.sublime-syntax` file: colours in Sublime Text, and in `bat`, `delta` and `fzf` |
 
 Nothing is published yet, so you install them from a checkout of this repository. Completion,
 errors, hover, types in the code, the parameters of a call, the outline of a file, go to
@@ -13,6 +15,44 @@ definition, rename, formatting and fixes come from `nozomi lsp`, so put `nozomi`
 The language server runs `cargo` in projects with Rust crates, and `cargo` can run code of the
 project. VS Code and Zed start it only in a folder that you trust. Neovim and Helix may start it in
 every folder.
+
+## Vim
+
+Plain Vim can't use the tree-sitter grammar, so `editors/vim` brings its own colours. Add the
+folder to `runtimepath` and open a `.nz` or `.nzi` file:
+
+```vim
+set runtimepath+=/path/to/nozomi/editors/vim
+filetype plugin on
+syntax on
+```
+
+With a plugin manager, point it at `editors/vim` as a local plugin. The folder sets the filetype
+for `.nz` and `.nzi`, colours keywords, types, numbers, comments and the `#{…}` inside texts, and
+indents with two spaces, with `//` for comments.
+
+## Sublime Text and `bat`
+
+`editors/sublime/Nozomi.sublime-syntax` colours `.nz` files in Sublime Text, and in everything else
+that reads a `.sublime-syntax`: [`bat`](https://github.com/sharkdp/bat), and through it `delta` and
+`fzf`, which show the same colours in the terminal.
+
+For `bat`, copy the file into its syntax folder and rebuild the cache:
+
+```sh
+mkdir -p "$(bat --config-dir)/syntaxes"
+cp /path/to/nozomi/editors/sublime/Nozomi.sublime-syntax "$(bat --config-dir)/syntaxes/"
+bat cache --build
+bat examples/orders.nz
+```
+
+For Sublime Text, put the file in a folder of `Packages` (with `Package Control: Add Repository`,
+or by copying it into `Packages/Nozomi`), and open a `.nz` file.
+
+It colours comments (`//`, `///`, and `/* … */` that can be inside of each other), texts with
+`#{…}` inside them, raw texts, characters, numbers, labels, attributes, keywords and types. Raw
+texts have no escapes, so `r"\"` ends at the second quote; and a character `'"'` does not open a
+text.
 
 ## Types in the Code
 
