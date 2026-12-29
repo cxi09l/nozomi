@@ -1,0 +1,167 @@
+%YAML 1.2
+---
+# Colours for Nozomi in Sublime Text, and in `bat`, `delta` and `fzf`, which read this file too.
+# The patterns follow the TextMate grammar in `editors/vscode/syntaxes/nozomi.tmLanguage.json`.
+name: Nozomi
+file_extensions:
+  - nz
+scope: source.nozomi
+
+contexts:
+  main:
+    - include: comments
+    - include: characters
+    - include: strings
+    - include: numbers
+    - include: attributes
+    - include: keywords
+    - include: constants
+    - include: labels
+    - include: types
+
+  comments:
+    - match: '\A#!.*$'
+      scope: comment.line.shebang.nozomi
+    - match: '//[/!].*$'
+      scope: comment.line.documentation.nozomi
+    - match: '//.*$'
+      scope: comment.line.double-slash.nozomi
+    - match: '/\*'
+      scope: punctuation.definition.comment.begin.nozomi
+      push: block-comment
+
+  # block comments can be inside of each other
+  block-comment:
+    - meta_scope: comment.block.nozomi
+    - match: '/\*'
+      scope: punctuation.definition.comment.begin.nozomi
+      push: block-comment
+    - match: '\*/'
+      scope: punctuation.definition.comment.end.nozomi
+      pop: true
+
+  # a character comes before a type's lifetime: `'a'` is one, `'a` is not
+  characters:
+    - match: "'(?:\\\\u\\{[0-9A-Fa-f]+\\}|\\\\.|[^\\\\'])'"
+      scope: constant.character.nozomi
+
+  strings:
+    # a raw text has no escapes: the first quote ends it, as in `r"\"`
+    - match: '\br"[^"]*"?'
+      scope: string.quoted.double.raw.nozomi
+    - match: '\bb"'
+      scope: punctuation.definition.string.begin.nozomi
+      push: text
+    - match: '\b([a-z_]\w*)(")'
+      captures:
+        1: entity.name.function.tagged.nozomi
+        2: punctuation.definition.string.begin.nozomi
+      push: text
+    - match: '"'
+      scope: punctuation.definition.string.begin.nozomi
+      push: text
+
+  text:
+    - meta_scope: string.quoted.double.nozomi
+    - match: '"'
+      scope: punctuation.definition.string.end.nozomi
+      pop: true
+    - include: text-parts
+
+  text-parts:
+    - match: '\\u\{[0-9A-Fa-f]*\}|\\\_.|\\$'
+      scope: constant.character.escape.nozomi
+    - match: '#\{'
+      scope: punctuation.section.interpolation.begin.nozomi
+      push: interpolation
+
+  # the code inside a text: a text of its own can stand in it
+  interpolation:
+    - meta_scope: meta.interpolation.nozomi
+    - meta_content_scope: meta.embedded.expression.nozomi
+    - match: '(:[0-9<>^.?xXboe+#]+)?\}'
+      captures:
+        1: constant.other.format-spec.nozomi
+      scope: punctuation.section.interpolation.end.nozomi
+      pop: true
+    - include: main
+    # what none of the rules above names is code of its own, not the text's
+    - match: '[^\s#}]+'
+      scope: variable.other.nozomi
+
+  numbers:
+    - match: '\b0[xX]\w*'
+      scope: constant.numeric.hex.nozomi
+    - match: '\b[0-9][0-9_]*(?:\.[0-9][0-9_]*(?:[eE][+-]?[0-9][0-9_]*)?|[eE][+-]?[0-9][0-9_]*)(?:[A-Za-z]\w*)?'
+      scope: constant.numeric.float.nozomi
+    - match: '\b[0-9]\w*'
+      scope: constant.numeric.integer.nozomi
+
+  attributes:
+    - match: '#\['
+      scope: punctuation.definition.attribute.begin.nozomi
+      push: attribute
+
+  attribute:
+    - meta_scope: meta.attribute.nozomi
+    - match: '\]'
+      scope: punctuation.definition.attribute.end.nozomi
+      pop: true
+    - include: strings
+    - match: '[a-z][0-9a-z_-]*'
+      scope: entity.other.attribute-name.nozomi
+    - match: '\('
+      push: attribute-args
+    - include: numbers
+
+  attribute-args:
+    - match: '\)'
+      pop: true
+    - include: strings
+    - include: numbers
+    - include: keywords
+
+  keywords:
+    - match: '\b(?:if|then|else|match|with|when)\b'
+      scope: keyword.control.conditional.nozomi
+    - match: '\b(?:for|while|par|break|continue)\b'
+      scope: keyword.control.loop.nozomi
+    - match: '\b(?:return|fail|try|await)\b'
+      scope: keyword.control.flow.nozomi
+    - match: '\b(?:use|mod)\b'
+      scope: keyword.control.import.nozomi
+    - match: '\b(?:let|rec|and|in|as|fun|function|val|deriving|assert)\b'
+      scope: keyword.other.nozomi
+    - match: '\b(?:struct|enum|trait|impl|type|const)\b'
+      scope: storage.type.nozomi
+    - match: '\b(?:mut|move|unsafe|async|dyn)\b'
+      scope: storage.modifier.nozomi
+
+  constants:
+    - match: '\b(?:true|false)\b'
+      scope: constant.language.boolean.nozomi
+    - match: '\bself\b'
+      scope: variable.language.self.nozomi
+    - match: '\?\?\?|\.\.\.'
+      scope: constant.language.placeholder.nozomi
+
+  # the name of a variant and of a field, as in `.Pending` and `.total`
+  labels:
+    - match: '(~)\(?([a-z_]\w*):?'
+      captures:
+        1: keyword.operator.nozomi
+        2: variable.parameter.nozomi
+    - match: '(\.)([A-Za-z_]\w*)'
+      captures:
+        1: punctuation.accessor.nozomi
+        2: variable.other.member.nozomi
+
+  types:
+    - match: '\b(?:bool|char|f32|f64|[iu](?:8|16|32|64|128|size))\b'
+      scope: support.type.primitive.nozomi
+    - match: '\b[A-Z][A-Z0-9_]+\b'
+      scope: constant.other.caps.nozomi
+    - match: '\b[A-Z]\w*'
+      scope: entity.name.type.nozomi
+    - match: "'[A-Za-z_]\\w*"
+      scope: storage.modifier.lifetime.nozomi
